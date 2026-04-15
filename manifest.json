@@ -1,0 +1,24 @@
+{
+  "name": "宇宙の謎探究 Dispatch",
+  "short_name": "宇宙Dispatch",
+  "description": "宇宙の謎探究チャンネル 台本制作・評価・分析プロンプト集",
+  "start_url": "/youtube-dispatch/",
+  "display": "standalone",
+  "background_color": "#060612",
+  "theme_color": "#060612",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

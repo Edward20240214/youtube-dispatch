@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="宇宙Dispatch">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060612">
+<title>宇宙の謎探究 Dispatch</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #060612;
+    --surface: #0e0e20;
+    --card: #141430;
+    --card-hover: #1a1a3a;
+    --card-border: #252550;
+    --accent: #8b5cf6;
+    --accent-glow: rgba(139,92,246,0.15);
+    --accent-soft: #a78bfa;
+    --gold: #fbbf24;
+    --gold-glow: rgba(251,191,36,0.12);
+    --cyan: #22d3ee;
+    --cyan-glow: rgba(34,211,238,0.15);
+    --emerald: #34d399;
+    --emerald-glow: rgba(52,211,153,0.15);
+    --rose: #fb7185;
+    --rose-glow: rgba(251,113,133,0.15);
+    --text: #e8e8f8;
+    --text-sub: #7a7aa0;
+    --mono: #c4b5fd;
+    --copied: #34d399;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 0;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 100px);
+    line-height: 1.7;
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(6,6,18,0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 16px 20px 14px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+    border-bottom: 1px solid rgba(37,37,80,0.6);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header h1 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+  }
+  .header h1 .cosmos { color: var(--accent); }
+  .header h1 .dispatch { color: var(--text); opacity: 0.85; }
+  .header .sub {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 3px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .version-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent-soft);
+    background: var(--accent-glow);
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid rgba(139,92,246,0.25);
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-tab {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--card-border);
+    background: var(--surface);
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .filter-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .category { padding: 0 16px; margin-bottom: 8px; }
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 4px 10px;
+  }
+  .category-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .cat-script .category-icon { background: var(--accent-glow); }
+  .cat-evaluate .category-icon { background: var(--gold-glow); }
+  .cat-analytics .category-icon { background: var(--cyan-glow); }
+  .cat-thumbnail .category-icon { background: var(--rose-glow); }
+  .cat-strategy .category-icon { background: var(--emerald-glow); }
+
+  .category-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .category-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-sub);
+    background: var(--surface);
+    padding: 2px 7px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+  }
+
+  .prompt-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .prompt-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    border-radius: 3px 0 0 3px;
+  }
+  .cat-script .prompt-card::before { background: var(--accent); }
+  .cat-evaluate .prompt-card::before { background: var(--gold); }
+  .cat-analytics .prompt-card::before { background: var(--cyan); }
+  .cat-thumbnail .prompt-card::before { background: var(--rose); }
+  .cat-strategy .prompt-card::before { background: var(--emerald); }
+
+  .prompt-card:active {
+    background: var(--card-hover);
+    transform: scale(0.985);
+  }
+  .prompt-card.copied {
+    border-color: var(--copied);
+    box-shadow: 0 0 0 1px var(--copied), 0 0 12px rgba(52,211,153,0.15);
+  }
+
+  .prompt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .prompt-label {
+    font-size: 14px;
+    font-weight: 700;
+    padding-left: 8px;
+  }
+  .copy-badge {
+    font-size: 10px;
+    color: var(--text-sub);
+    background: var(--surface);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    transition: all 0.2s;
+  }
+  .prompt-card.copied .copy-badge {
+    background: var(--copied);
+    color: #fff;
+    border-color: var(--copied);
+  }
+
+  .prompt-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--mono);
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 12px;
+    margin-left: 8px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.8;
+    border: 1px solid rgba(37,37,80,0.4);
+  }
+
+  .tips {
+    margin: 24px 16px;
+    padding: 16px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(139,92,246,0.25);
+    border-radius: var(--radius);
+  }
+  .tips h2 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-soft);
+    margin-bottom: 10px;
+  }
+  .tips ul { list-style: none; padding: 0; }
+  .tips li {
+    font-size: 12px;
+    color: var(--text);
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+    opacity: 0.85;
+  }
+  .tips li::before {
+    content: '✦';
+    position: absolute;
+    left: 2px;
+    color: var(--accent-soft);
+    font-size: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--copied);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+    z-index: 200;
+    box-shadow: 0 4px 20px rgba(52,211,153,0.3);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1><span class="cosmos">宇宙の謎探究</span> <span class="dispatch">Dispatch</span></h1>
+      <div class="sub">YouTube Script & Analytics</div>
+    </div>
+    <span class="version-badge">v1.0</span>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="filter-tab active" onclick="filterCategory('all')">ALL</div>
+  <div class="filter-tab" onclick="filterCategory('script')">台本制作</div>
+  <div class="filter-tab" onclick="filterCategory('evaluate')">台本評価</div>
+  <div class="filter-tab" onclick="filterCategory('analytics')">データ分析</div>
+  <div class="filter-tab" onclick="filterCategory('thumbnail')">サムネ・タイトル</div>
+  <div class="filter-tab" onclick="filterCategory('strategy')">チャンネル戦略</div>
+</div>
+
+<!-- ============ 台本制作 ============ -->
+<div class="category cat-script" data-cat="script">
+  <div class="category-header">
+    <div class="category-icon">🪐</div>
+    <span class="category-title">台本制作</span>
+    <span class="category-count">3</span>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">企画ブレスト</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">「宇宙の謎探究」チャンネル向けの動画企画を5案出して。
+ターゲット: 40〜60代、知的好奇心が高い層
+ブランド: 知的ヒーリング
+条件:
+- 最新の宇宙科学トピック or 不変の哲学的問い
+- 12〜18分で収まるスケール感
+- タイトル案 + 冒頭フック案 + 視聴者が得る気づき
+各案にCTR予想（高/中/低）も添えて。</div>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">台本構成チェック</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">以下の台本の構成を確認して。
+チェック項目:
+- 冒頭15秒に「問い」or「驚き」があるか
+- オープンループが3つ以上設置されているか
+- 中盤に「意外な転換」があるか
+- 終盤に哲学的な問いかけで余韻を残しているか
+- 全体の長さが12〜18分に収まるか（目安: 4,000〜6,000字）
+- セクションタイトルが「知的好奇心をくすぐりつつ品位がある」か
+
+台本:
+（ここに台本を貼り付け）</div>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">セクションタイトル案</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">以下の台本のセクションタイトルを改善して。
+方針: 知的好奇心をくすぐりつつ品位がある表現。
+堅すぎず、軽すぎず。
+センセーショナルな煽りは禁止。
+
+各セクションについて3案ずつ提示して。
+
+台本:
+（ここに台本を貼り付け）</div>
+  </div>
+</div>
+
+<!-- ============ 台本評価 ============ -->
+<div class="category cat-evaluate" data-cat="evaluate">
+  <div class="category-header">
+    <div class="category-icon">⭐</div>
+    <span class="category-title">台本評価</span>
+    <span class="category-count">2</span>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">6軸フル評価（100点満点）</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">以下の台本をSKILL.mdの6軸評価基準で採点して。
+A. 冒頭フック（15点）
+B. ループ構造（15点）
+C. 哲学的深み（20点）
+D. 科学的正確さ（20点）
+E. 視聴維持構成（20点）
+F. タイトル一致度（10点）
+
+総合スコア、総評、優先改善ポイント3点、
+具体的な改善案3点をレポート形式で出力して。
+
+台本:
+（ここに台本を貼り付け）</div>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">科学的正確さチェック</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">以下の台本の科学的正確さを重点チェックして。
+確認項目:
+- 事実誤認がないか（最新の研究と照合）
+- 不確実な情報に適切な留保表現があるか
+- 数値・単位が正確か
+- 誇張や断定的すぎる表現がないか
+- 出典が明示されるべき箇所はどこか
+
+問題箇所があれば修正案を具体的に示して。
+
+台本:
+（ここに台本を貼り付け）</div>
+  </div>
+</div>
+
+<!-- ============ データ分析 ============ -->
+<div class="category cat-analytics" data-cat="analytics">
+  <div class="category-header">
+    <div class="category-icon">📊</div>
+    <span class="category-title">データ分析</span>
+    <span class="category-count">3</span>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">7段階多変量解析</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">アップロードしたCSVファイルで7段階多変量解析を実行して。
+因子分析→主成分分析→クラスター分析→重回帰分析
+→決定木分析→パス解析→時系列分析
+の順で10シートExcelレポートを出力して。</div>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">直近動画パフォーマンス分析</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">直近10本の動画パフォーマンスを分析して。
+以下のデータをYouTube Studioから取得済み:
+（CSVを添付）
+
+分析項目:
+- CTRとインプレッションの関係
+- 平均視聴率のトレンド
+- 登録者転換率の高い動画の共通点
+- F6（会話的トピック構造）スコアとの相関
+改善すべき動画タイプと伸ばすべき動画タイプを教えて。</div>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">登録者転換率の分析</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">チャンネルの登録者転換率を分析して。
+（CSVを添付）
+
+特に:
+- F6スコア2→3の閾値付近の動画を特定
+- 25分超の長尺動画の転換率傾向
+- 12〜18分の最適長さでの転換率
+- 転換率トップ5動画の共通要素は何か</div>
+  </div>
+</div>
+
+<!-- ============ サムネ・タイトル ============ -->
+<div class="category cat-thumbnail" data-cat="thumbnail">
+  <div class="category-header">
+    <div class="category-icon">🎨</div>
+    <span class="category-title">サムネ・タイトル</span>
+    <span class="category-count">2</span>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">タイトル案生成</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">以下の動画内容に対してタイトル案を10個出して。
+条件:
+- 知的好奇心を刺激するが煽りすぎない
+- 30文字以内
+- 「？」で終わる問いかけ型を5つ以上
+- 検索ボリュームを意識したキーワードを含む
+- 「知的ヒーリング」ブランドに合致
+
+動画の内容:
+（ここに概要を記載）</div>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">サムネイルコンセプト案</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">以下の動画タイトルに対してサムネイルのコンセプトを3案出して。
+各案に:
+- メインビジュアル（宇宙画像の具体的な指定）
+- テキスト配置（最大8文字、フォント方針）
+- 配色（ダーク系で神秘的 or 明るく親しみやすい）
+- CTR予想根拠
+
+ブランドガイドライン:
+- 品位を保った宇宙ビジュアル
+- 文字は少なく、インパクト重視
+- 赤や黄色の煽り系サムネは禁止
+
+動画タイトル:
+（ここにタイトルを記載）</div>
+  </div>
+</div>
+
+<!-- ============ チャンネル戦略 ============ -->
+<div class="category cat-strategy" data-cat="strategy">
+  <div class="category-header">
+    <div class="category-icon">🔭</div>
+    <span class="category-title">チャンネル戦略</span>
+    <span class="category-count">2</span>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">月間コンテンツカレンダー</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">来月のコンテンツカレンダーを作成して。
+条件:
+- 投稿頻度: 週1〜2本
+- 長さ: 12〜18分を基本（月1本は25分超の長尺OK）
+- バランス: 最新宇宙ニュース系50% / 哲学的テーマ30% / シリーズ物20%
+- 各動画に: テーマ、仮タイトル、想定F6スコア、制作難易度
+
+直近の好調動画傾向も踏まえて提案して。</div>
+  </div>
+
+  <div class="prompt-card" onclick="copyPrompt(this)">
+    <div class="prompt-header">
+      <span class="prompt-label">競合チャンネル分析</span>
+      <span class="copy-badge">タップ:コピー / 長押し:共有</span>
+    </div>
+    <div class="prompt-text">宇宙解説系YouTubeチャンネルの競合分析をして。
+対象: 日本語の宇宙・科学解説チャンネル
+
+分析項目:
+- 上位5チャンネルの投稿頻度・平均再生数
+- 「宇宙の謎探究」との差別化ポイント
+- 視聴者が他チャンネルに流れる理由の仮説
+- 取り込めていないキーワード・テーマ
+- コラボの可能性があるチャンネル
+
+ウェブ検索して最新情報をもとに分析して。</div>
+  </div>
+</div>
+
+<!-- Tips -->
+<div class="tips">
+  <h2>運用Tips</h2>
+  <ul>
+    <li>タップでコピー、長押しでAndroid共有シート（Claudeに直接送信可）</li>
+    <li>台本評価はChatに、データ分析はCodeにCSVと一緒に送る</li>
+    <li>F6スコア（会話的トピック構造）が登録者転換率の最強予測因子</li>
+    <li>動画長は12〜18分が最適。25分超は月1本まで</li>
+    <li>ブランド: 知的ヒーリング。煽り・恐怖訴求は禁止</li>
+  </ul>
+</div>
+
+<div class="toast" id="toast">✓ コピーしました</div>
+
+<script>
+document.querySelectorAll('.prompt-card').forEach(card => {
+  let timer = null;
+  let isLongPress = false;
+
+  card.addEventListener('touchstart', e => {
+    isLongPress = false;
+    timer = setTimeout(() => {
+      isLongPress = true;
+      sharePrompt(card);
+    }, 500);
+  }, { passive: true });
+
+  card.addEventListener('touchend', e => {
+    clearTimeout(timer);
+    if (!isLongPress) copyPrompt(card);
+  });
+
+  card.addEventListener('touchmove', () => {
+    clearTimeout(timer);
+  }, { passive: true });
+});
+
+function copyPrompt(card) {
+  const text = card.querySelector('.prompt-text').textContent.trim();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showFeedback(card, 'copy'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); showFeedback(card, 'copy'); }
+    catch(e) {}
+    document.body.removeChild(ta);
+  }
+}
+
+function sharePrompt(card) {
+  const text = card.querySelector('.prompt-text').textContent.trim();
+  if (navigator.share) {
+    navigator.share({ text: text }).then(() => {
+      showFeedback(card, 'share');
+    }).catch(() => copyPrompt(card));
+  } else {
+    copyPrompt(card);
+  }
+}
+
+function showFeedback(card, type) {
+  card.classList.add('copied');
+  const badge = card.querySelector('.copy-badge');
+  const orig = badge.textContent;
+  const toast = document.getElementById('toast');
+  if (type === 'share') {
+    badge.textContent = '✓ 共有済み';
+    toast.textContent = '✓ Claudeに送信しました';
+  } else {
+    badge.textContent = '✓ コピー済み';
+    toast.textContent = '✓ コピーしました';
+  }
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+    card.classList.remove('copied');
+    badge.textContent = orig;
+  }, 1500);
+}
+
+function filterCategory(cat) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.category').forEach(c => {
+    if (cat === 'all' || c.dataset.cat === cat) {
+      c.style.display = '';
+    } else {
+      c.style.display = 'none';
+    }
+  });
+}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+
+</body>
+</html>
